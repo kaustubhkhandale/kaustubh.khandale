@@ -5,6 +5,7 @@ export const ContactSection: React.FC = () => {
   const [copied, setCopied] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
   const [formState, setFormState] = useState({
     name: '',
@@ -20,12 +21,29 @@ export const ContactSection: React.FC = () => {
     });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setSubmitError('');
+    setIsSuccess(false);
 
-    setTimeout(() => {
-      setIsSubmitting(false);
+    const formData = new FormData(e.currentTarget);
+    formData.append('access_key', '1c57a4fc-ab59-454d-8ab6-0e00016d10ec');
+    formData.append('subject', 'New portfolio contact request');
+    formData.append('from_name', 'Kaustubh Khandale Portfolio');
+
+    try {
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        body: formData,
+        headers: { Accept: 'application/json' },
+      });
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || 'Your message could not be sent. Please try again.');
+      }
+
       setIsSuccess(true);
       setFormState({
         name: '',
@@ -34,10 +52,12 @@ export const ContactSection: React.FC = () => {
         message: '',
       });
 
-      setTimeout(() => {
-        setIsSuccess(false);
-      }, 4500);
-    }, 600);
+      window.setTimeout(() => setIsSuccess(false), 4500);
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : 'Your message could not be sent. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -129,6 +149,7 @@ export const ContactSection: React.FC = () => {
                 </label>
                 <input
                   id="contact-name"
+                  name="name"
                   type="text"
                   required
                   value={formState.name}
@@ -147,6 +168,7 @@ export const ContactSection: React.FC = () => {
                 </label>
                 <input
                   id="contact-email"
+                  name="email"
                   type="email"
                   required
                   value={formState.email}
@@ -165,6 +187,7 @@ export const ContactSection: React.FC = () => {
                 </label>
                 <select
                   id="contact-scope"
+                  name="scope"
                   value={formState.scope}
                   onChange={(e) => setFormState({ ...formState, scope: e.target.value })}
                   className="w-full bg-obsidian border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-accent font-sans transition-colors"
@@ -185,6 +208,7 @@ export const ContactSection: React.FC = () => {
                 </label>
                 <textarea
                   id="contact-message"
+                  name="message"
                   required
                   rows={4}
                   value={formState.message}
@@ -193,6 +217,8 @@ export const ContactSection: React.FC = () => {
                   className="w-full bg-obsidian border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-cyan-accent font-sans transition-colors resize-none"
                 ></textarea>
               </div>
+
+              {submitError && <p role="alert" className="text-sm text-rose-300">{submitError}</p>}
 
               <button
                 id="contact-submit-btn"
@@ -205,7 +231,7 @@ export const ContactSection: React.FC = () => {
                 }`}
               >
                 {isSubmitting ? (
-                  <span className="font-mono">Encrypting & Transmitting...</span>
+                  <span className="font-mono">Sending message...</span>
                 ) : isSuccess ? (
                   <>
                     <Check className="w-4 h-4" />

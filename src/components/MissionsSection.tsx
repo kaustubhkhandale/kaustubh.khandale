@@ -1,4 +1,5 @@
 import React from 'react';
+import Link from 'next/link';
 import { ArrowRight, Activity, Zap, FileText } from 'lucide-react';
 import { CASE_STUDIES } from '../data';
 import { CaseStudy } from '../types';
@@ -31,7 +32,32 @@ export const MissionsSection: React.FC<MissionsSectionProps> = ({ onSelectCaseSt
         </p>
       </div>
 
-      {/* Featured CV-backed project */}
+      {/* MedSmart Connext is a separate project from the existing LKQ case study. */}
+      <article className="editorial-card rounded-3xl p-6 sm:p-10 lg:p-12 mb-8 relative overflow-hidden">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-8">
+            <div className="flex items-center gap-3 mb-5 text-xs font-mono flex-wrap">
+              <span className="cyan-badge px-3 py-1 rounded-full font-medium">MEDSMART CONNEXT</span>
+              <span className="text-zinc-500">Healthcare product · Separate project</span>
+            </div>
+            <h3 className="text-3xl sm:text-4xl font-semibold text-white tracking-tight mb-4 font-sans">MedSmart Connext</h3>
+            <p className="text-zinc-300 text-base leading-relaxed font-light max-w-2xl">
+              A dedicated healthcare platform case study. Explore the project overview and download the original presentation.
+            </p>
+          </div>
+          <div className="lg:col-span-4 lg:text-right">
+            <Link
+              href="/case-studies/medsmart-connext/"
+              className="inline-flex items-center justify-center gap-3 rounded-full bg-cyan-accent px-6 py-3 text-sm font-semibold text-obsidian transition-colors hover:bg-white"
+            >
+              <span>Open MedSmart case study</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+        </div>
+      </article>
+
+      {/* Featured CV-backed LKQ project */}
       <article
         id="case-study-hero-healthcare"
         className="editorial-card rounded-3xl p-6 sm:p-10 lg:p-14 mb-14 relative overflow-hidden group"
@@ -69,7 +95,7 @@ export const MissionsSection: React.FC<MissionsSectionProps> = ({ onSelectCaseSt
               onClick={() => onSelectCaseStudy(heroCase)}
               className="inline-flex items-center gap-3 text-sm font-medium text-cyan-accent hover:text-white transition-colors cursor-pointer group/btn"
             >
-              <span>Inspect Architectural Blueprint</span>
+              <span>Inspect LKQ architectural blueprint</span>
               <ArrowRight className="w-4 h-4 transition-transform group-hover/btn:translate-x-1" />
             </button>
           </div>
